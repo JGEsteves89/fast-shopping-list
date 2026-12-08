@@ -2,6 +2,28 @@
  "note": "Walk order through the store. Move a name to another section (or reorder sections) and run: node tools/fsl.mjs apply-route",
  "sections": [
   {
+   "name": "Pequeno-almoço",
+   "items": [
+    "Café solúvel",
+    "Cevada",
+    "Chocolate em pó",
+    "Café descafeinado",
+    "Chá p.a.",
+    "Ceriais c/ fibra",
+    "Chocapic",
+    "Ceriais",
+    "Aveia",
+    "Chá camomila ",
+    "Café ",
+    "Barra cerial ",
+    "Mel",
+    "Cevada com café ",
+    "Manteiga de amendoim",
+    "Doce/Geleia",
+    "Chá que nao sujem dentes"
+   ]
+  },
+  {
    "name": "Fruta e legumes",
    "items": [
     "Salsa",
@@ -89,6 +111,76 @@
    ]
   },
   {
+   "name": "Doces e snacks",
+   "items": [
+    "Amêndoa torrada ",
+    "Nozes",
+    "Oreo",
+    "Frutos secos",
+    "Macarons",
+    "Tremoços",
+    "Kinder bueno lidl",
+    "Snaks picantes ",
+    "Amendoas",
+    "Cheesecake",
+    "Crepes de chocolate ",
+    "Chocolate",
+    "Bolacha tipo oreo",
+    "Bolachas de pipocas",
+    "Bolachas",
+    "Ovos da Páscoa",
+    "Batatas fritas",
+    "Batatas 3D"
+   ]
+  },
+  {
+   "name": "Congelados",
+   "items": [
+    "Grelos congelados",
+    "Batatas aos cubos",
+    "Francesinha",
+    "Nuggets ",
+    "Batata frita congelada",
+    "Lasanha",
+    "Rissois",
+    "Bolinhos de bacalhau",
+    "Gelo",
+    "Gelado"
+   ]
+  },
+  {
+   "name": "Carne e peixe",
+   "items": [
+    "Almôndegas ",
+    "Camarão",
+    "Peixe",
+    "Bife de frango",
+    "Bifes de vaca",
+    "Carne picada",
+    "Costoletas",
+    "Hambúrguer",
+    "Carne de porco",
+    "Bifes de peru ou frango",
+    "Carne picada de frango",
+    "Coxas de frango",
+    "Frango",
+    "Peito de frango",
+    "Pescada",
+    "Filetes de Pescada",
+    "Carne vaca estufar",
+    "Paloco",
+    "Polvo",
+    "Salmão",
+    "Bife de peru",
+    "Lombo Recheado",
+    "Barriga de porco",
+    "Navalheiras",
+    "Peru recheado",
+    "Costelinhas",
+    "Bacalhau"
+   ]
+  },
+  {
    "name": "Frios e queijos",
    "items": [
     "Queijo variedade",
@@ -125,38 +217,6 @@
    ]
   },
   {
-   "name": "Carne e peixe",
-   "items": [
-    "Almôndegas ",
-    "Camarão",
-    "Peixe",
-    "Bife de frango",
-    "Bifes de vaca",
-    "Carne picada",
-    "Costoletas",
-    "Hambúrguer",
-    "Carne de porco",
-    "Bifes de peru ou frango",
-    "Carne picada de frango",
-    "Coxas de frango",
-    "Frango",
-    "Peito de frango",
-    "Pescada",
-    "Filetes de Pescada",
-    "Carne vaca estufar",
-    "Paloco",
-    "Polvo",
-    "Salmão",
-    "Bife de peru",
-    "Lombo Recheado",
-    "Barriga de porco",
-    "Navalheiras",
-    "Peru recheado",
-    "Costelinhas",
-    "Bacalhau"
-   ]
-  },
-  {
    "name": "Lacticínios e ovos",
    "items": [
     "Margarina",
@@ -180,25 +240,26 @@
    ]
   },
   {
-   "name": "Pequeno-almoço",
+   "name": "Bebidas",
    "items": [
-    "Café solúvel",
-    "Cevada",
-    "Chocolate em pó",
-    "Café descafeinado",
-    "Chá p.a.",
-    "Ceriais c/ fibra",
-    "Chocapic",
-    "Ceriais",
-    "Aveia",
-    "Chá camomila ",
-    "Café ",
-    "Barra cerial ",
-    "Mel",
-    "Cevada com café ",
-    "Manteiga de amendoim",
-    "Doce/Geleia",
-    "Chá que nao sujem dentes"
+    "Cerveja preta sem álcool",
+    "Coca-cola",
+    "Sumos ",
+    "Sumos pacotinhos",
+    "Água com gás",
+    "Vinho branco",
+    "Vinho",
+    "Cerveja sem álcool",
+    "Sangria",
+    "Whiskey",
+    "Vinho do Porto",
+    "Cerveja",
+    "Ice tea",
+    "Água",
+    "Sumo",
+    "Sumo de laranja",
+    "Agua ardente CRF",
+    "Água Alba"
    ]
   },
   {
@@ -285,67 +346,6 @@
    ]
   },
   {
-   "name": "Doces e snacks",
-   "items": [
-    "Amêndoa torrada ",
-    "Nozes",
-    "Oreo",
-    "Frutos secos",
-    "Macarons",
-    "Tremoços",
-    "Kinder bueno lidl",
-    "Snaks picantes ",
-    "Amendoas",
-    "Cheesecake",
-    "Crepes de chocolate ",
-    "Chocolate",
-    "Bolacha tipo oreo",
-    "Bolachas de pipocas",
-    "Bolachas",
-    "Ovos da Páscoa",
-    "Batatas fritas",
-    "Batatas 3D"
-   ]
-  },
-  {
-   "name": "Bebidas",
-   "items": [
-    "Cerveja preta sem álcool",
-    "Coca-cola",
-    "Sumos ",
-    "Sumos pacotinhos",
-    "Água com gás",
-    "Vinho branco",
-    "Vinho",
-    "Cerveja sem álcool",
-    "Sangria",
-    "Whiskey",
-    "Vinho do Porto",
-    "Cerveja",
-    "Ice tea",
-    "Água",
-    "Sumo",
-    "Sumo de laranja",
-    "Agua ardente CRF",
-    "Água Alba"
-   ]
-  },
-  {
-   "name": "Congelados",
-   "items": [
-    "Grelos congelados",
-    "Batatas aos cubos",
-    "Francesinha",
-    "Nuggets ",
-    "Batata frita congelada",
-    "Lasanha",
-    "Rissois",
-    "Bolinhos de bacalhau",
-    "Gelo",
-    "Gelado"
-   ]
-  },
-  {
    "name": "Limpeza da casa",
    "items": [
     "Esponja da louça",
@@ -398,6 +398,18 @@
     "Borracha de vedação lavatório ",
     "Borracha de vedação banca",
     "Insecticida"
+   ]
+  },
+  {
+   "name": "Animais",
+   "items": [
+    "Biscoitos Ringo",
+    "Comida para o cão",
+    "Comida para o gato",
+    "Carne seca Ringo",
+    "Escova Ringo",
+    "Sacos do cão",
+    "Insecticida pulgas"
    ]
   },
   {
@@ -458,18 +470,6 @@
     "Cotonetes Alba",
     "Fraldas cris",
     "Saquetas leite bebe"
-   ]
-  },
-  {
-   "name": "Animais",
-   "items": [
-    "Biscoitos Ringo",
-    "Comida para o cão",
-    "Comida para o gato",
-    "Carne seca Ringo",
-    "Escova Ringo",
-    "Sacos do cão",
-    "Insecticida pulgas"
    ]
   },
   {
