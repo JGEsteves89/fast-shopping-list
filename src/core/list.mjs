@@ -207,3 +207,33 @@ export const applyRoute = (data, route) => {
 	for (const s of d.shoppingList) if (orders.has(s.itemId)) s.order = orders.get(s.itemId);
 	return { data: d, missing };
 };
+
+// Move an item one place up (-1) or down (+1) on the list. The new place is saved on the item,
+// so the next time it is on the list it shows in the same place.
+export const moveItem = (data, entryId, direction) => {
+	const d = clone(data);
+	const view = listView(d);
+	const me = view.find((s) => s.id === entryId);
+	if (!me) return d;
+	const group = view.filter((s) => s.bought === me.bought);
+	const i = group.findIndex((s) => s.id === entryId);
+	const j = i + direction;
+	if (j < 0 || j >= group.length) return d;
+	[group[i], group[j]] = [group[j], group[i]];
+	// New place numbers that follow the new arrangement (strictly growing).
+	const orders = group.map((s) => s.order);
+	const prev = orders[j - 1];
+	const next = orders[j + 1];
+	orders[j] = prev === undefined ? next - 1 : next === undefined ? prev + 1 : prev < next ? (prev + next) / 2 : prev;
+	for (let k = 1; k < orders.length; k++) if (orders[k] <= orders[k - 1]) orders[k] = orders[k - 1] + 0.001;
+	const neighbour = d.itemsList.find((x) => x.id === group[i].itemId); // the item it swapped with
+	group.forEach((s, k) => {
+		if (orders[k] === s.order) return;
+		const item = d.itemsList.find((x) => x.id === s.itemId);
+		if (item) item.order = orders[k];
+		for (const e of d.shoppingList) if (e.itemId === s.itemId) e.order = orders[k];
+	});
+	const moved = d.itemsList.find((x) => x.id === me.itemId);
+	if (moved && neighbour && neighbour.section) moved.section = neighbour.section;
+	return d;
+};

@@ -1,6 +1,6 @@
 .item-card {
 	display: grid;
-	grid-template-columns: 20px auto 50px 30px 30px;
+	grid-template-columns: 20px auto 40px 40px 30px 30px;
 	align-items: center;
 	max-width: 30rem;
 	min-height: 3rem;

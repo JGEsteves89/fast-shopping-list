@@ -8,6 +8,8 @@ import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 import TaskAltSharpIcon from '@mui/icons-material/TaskAltSharp';
 import PanoramaFishEyeSharpIcon from '@mui/icons-material/PanoramaFishEyeSharp';
 import EditIcon from '@mui/icons-material/Edit';
+import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
+import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
 import ClickAwayListener from '@mui/base/ClickAwayListener';
 
 import { useTheme } from '@mui/material/styles';
@@ -21,6 +23,7 @@ function ShoppingItem(props) {
 	const deleteShoppingItem = useStore((state) => state.deleteShoppingItem);
 	const addShoppingItemQuantity = useStore((state) => state.addShoppingItemQuantity);
 	const changeItemName = useStore((state) => state.changeItemName);
+	const moveShoppingItem = useStore((state) => state.moveShoppingItem);
 	const [isBeingEdited, setIsBeingEdited] = useState(false);
 	const [item, setItem] = useState(null);
 	const inputRef = useRef(null);
@@ -88,6 +91,14 @@ function ShoppingItem(props) {
 						</IconButton>
 						<IconButton className="add-remove-button" color="secondary" onClick={() => addShoppingItemQuantity(item.id, -1)}>
 							<RemoveIcon fontSize="34" />
+						</IconButton>
+					</Box>
+					<Box className="add-remove-buttons">
+						<IconButton className="add-remove-button" color="secondary" aria-label="move up" onClick={() => moveShoppingItem(item.id, -1)}>
+							<KeyboardArrowUpIcon sx={{ fontSize: 22 }} />
+						</IconButton>
+						<IconButton className="add-remove-button" color="secondary" aria-label="move down" onClick={() => moveShoppingItem(item.id, 1)}>
+							<KeyboardArrowDownIcon sx={{ fontSize: 22 }} />
 						</IconButton>
 					</Box>
 					<IconButton size="large" edge="end" aria-label="menu" color="secondary" onClick={() => setIsBeingEdited(true)}>

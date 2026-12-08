@@ -40,6 +40,7 @@ const useStore = create((set, get) => ({
     changeItemName: (itemId, name) => get().mutate((d) => core.renameItem(d, itemId, name)),
     setItemBought: (id, bought) => get().mutate((d) => core.setBought(d, id, bought)),
     addShoppingItemQuantity: (id, qty) => get().mutate((d) => core.changeQty(d, id, qty)),
+    moveShoppingItem: (id, direction) => get().mutate((d) => core.moveItem(d, id, direction)),
     deleteShoppingItem: (id) => get().mutate((d) => core.removeEntry(d, id)),
     clearList: () => get().mutate((d) => core.clearList(d)),
     getTrendStats: (itemId) => core.trendStats(itemId, get().shoppingHistory),

@@ -126,3 +126,33 @@ test('route: orders items by section, keeps unknown items, never deletes', () =>
 	assert.equal(d.itemsList.length, 4);
 	assert.deepEqual(d.itemsList.map((i) => i.order), [2001, 2000, 1000, 7]);
 });
+
+test('move up/down: changes the saved place of the item, stays after reload', () => {
+	let d = core.addItems(data(), 'Pão, Leite, Ovos'); // orders 2000, 5000, 5001
+	const names = (x) => core.listView(x).map((s) => s.name);
+	const ovos = d.shoppingList.find((s) => s.name === 'Ovos').id;
+	d = core.moveItem(d, ovos, -1);
+	assert.deepEqual(names(d), ['Pão', 'Ovos', 'Leite']);
+	d = core.moveItem(d, ovos, -1);
+	assert.deepEqual(names(d), ['Ovos', 'Pão', 'Leite']);
+	assert.deepEqual(names(core.moveItem(d, ovos, -1)), ['Ovos', 'Pão', 'Leite']); // already first
+	d = core.moveItem(d, ovos, 1);
+	assert.deepEqual(names(d), ['Pão', 'Ovos', 'Leite']);
+	// next time: clear the list, add again -> same place
+	d = core.addItems(core.clearList(d), 'Leite, Ovos, Pão');
+	assert.deepEqual(names(d), ['Pão', 'Ovos', 'Leite']);
+});
+
+test('move works with equal places (new items) and only inside not-bought items', () => {
+	let d = core.addItems(data(), 'Nova A, Nova B, Leite');
+	const b = d.shoppingList.find((s) => s.name === 'Nova B').id;
+	d = core.moveItem(d, b, -1);
+	assert.deepEqual(core.listView(d).map((s) => s.name), ['Leite', 'Nova B', 'Nova A']);
+	d = core.addItems(d, 'Nova C');
+	const c = d.shoppingList.find((s) => s.name === 'Nova C').id;
+	d = core.moveItem(d, c, -1); // three items with the same place: moves exactly one step
+	assert.deepEqual(core.listView(d).map((s) => s.name), ['Leite', 'Nova B', 'Nova C', 'Nova A']);
+	const leite = d.shoppingList.find((s) => s.name === 'Leite').id;
+	d = core.setBought(d, leite, true, '2026/12/08');
+	assert.equal(core.listView(core.moveItem(d, leite, -1)).at(-1).name, 'Leite');
+});

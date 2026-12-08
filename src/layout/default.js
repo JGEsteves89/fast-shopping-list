@@ -49,7 +49,7 @@ function DefaultLayout() {
 					</Grid>
 					<Grid item sx={{ width: '100%' }}>
 						<Typography sx={{ textAlign: 'center', marginBlock: '0.5rem' }} color="secondary" variant="h4">
-							FAST SHOPPING LIST 1.4
+							FAST SHOPPING LIST 1.5
 						</Typography>
 					</Grid>
 				</Toolbar>
