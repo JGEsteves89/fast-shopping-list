@@ -33,3 +33,26 @@
 -   [x] -   Add a clear list button
 -   [ ] -   Update hamburger menu with the possible views.
 -   [ ] -   Check bug where bought items are not stored
+
+## Terminal tool (CLI) and MCP server
+
+Needs a `.env` file in the repo root with the same `REACT_APP_*` Firebase settings as the web app build.
+
+```bash
+node tools/fsl.mjs list               # the list, in store order
+node tools/fsl.mjs add "Leite, Ovos"  # add items
+node tools/fsl.mjs bought Leite       # tick (unbought to untick)
+node tools/fsl.mjs remove Leite       # remove from the list
+node tools/fsl.mjs suggest            # items probably running out
+node tools/fsl.mjs watch              # live view
+node tools/fsl.mjs apply-route        # re-order all items from tools/lidl-route.json
+```
+
+MCP (tools: list_items, add_items, remove_item, set_bought, suggestions):
+
+```bash
+claude mcp add fast-shopping-list -- node /path/to/fast-shopping-list/tools/mcp.mjs
+```
+
+Store order: edit `tools/lidl-route.json` (sections in walking order, items inside each section), then run `apply-route`.
+Logic tests: `npm run test:core`.
