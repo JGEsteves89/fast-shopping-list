@@ -28,7 +28,8 @@
 		"test": "react-scripts test",
 		"eject": "react-scripts eject",
 		"predeploy": "npm run build",
-		"deploy": "gh-pages -d build"
+		"deploy": "gh-pages -d build",
+		"test:core": "node --test src/core/list.test.mjs"
 	},
 	"eslintConfig": {
 		"extends": [
@@ -49,6 +50,8 @@
 		]
 	},
 	"devDependencies": {
-		"gh-pages": "^4.0.0"
+		"@modelcontextprotocol/sdk": "^1.32.2",
+		"gh-pages": "^4.0.0",
+		"zod": "^4.6.7"
 	}
 }

@@ -10,7 +10,7 @@ const sortByItemOrder = (a, b) => a.order - b.order;
 
 function ShoppingList() {
 	const shoppingItems = useStore((state) => state.shoppingList);
-	const deleteShoppingItem = useStore((state) => state.deleteShoppingItem);
+	const clearShoppingList = useStore((state) => state.clearList);
 	const [shoppingListItems, setShippingListItems] = useState([]);
 
 	useEffect(() => {
@@ -22,11 +22,7 @@ function ShoppingList() {
 		const sorted = [...list].sort(sortByItemOrder).sort(sortByBought);
 		setShippingListItems(sorted);
 	};
-	const clearList = () => {
-		for (const item of shoppingItems) {
-			deleteShoppingItem(item.id);
-		}
-	};
+	const clearList = () => clearShoppingList();
 	return (
 		<Box
 			className="shopping-list-container"

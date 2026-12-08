@@ -26,7 +26,6 @@ import useStore from '../store/store.js';
 import './default.css';
 
 function getCurrentPage(currentPage) {
-	console.log('Current page', currentPage);
 	if (currentPage === 2) {
 		return <ShoppingTrend />;
 	}
@@ -50,7 +49,7 @@ function DefaultLayout() {
 					</Grid>
 					<Grid item sx={{ width: '100%' }}>
 						<Typography sx={{ textAlign: 'center', marginBlock: '0.5rem' }} color="secondary" variant="h4">
-							FAST SHOPPING LIST 1.3
+							FAST SHOPPING LIST 1.4
 						</Typography>
 					</Grid>
 				</Toolbar>

@@ -58,8 +58,8 @@ function ShoppingTrend() {
 			newShoppingTrend.push({
 				...item,
 				...{
-					averagePerWeek: !avgWeek || isNaN(+avgWeek) ? 'n/a' : avgWeek.toFixed(1),
-					estimatedStock: !expectedStock || isNaN(+expectedStock) ? 'n/a' : expectedStock.toFixed(1),
+					averagePerWeek: avgWeek == null || isNaN(+avgWeek) ? 'n/a' : avgWeek.toFixed(1),
+					estimatedStock: expectedStock == null || isNaN(+expectedStock) ? 'n/a' : expectedStock.toFixed(1),
 				},
 			});
 		}
@@ -82,7 +82,7 @@ function ShoppingTrend() {
 				margin: '1rem',
 				'& ul': { padding: 0 },
 			}}>
-			<span className="side-note">Average and quantity are relative to the last 7 days.</span>
+			<span className="side-note">Avg = used per week. Stock = estimated quantity left at home.</span>
 			<TableContainer>
 				<Table>
 					<TableHead sx={{ border: '1px solid white' }}>

@@ -1,0 +1,209 @@
+// Shared shopping-list logic. Pure functions on the data stored in Firebase at /api.
+// Used by the web app (src/store/store.js), the CLI (tools/fsl.mjs) and the MCP server (tools/mcp.mjs).
+
+export const NEW_ITEM_ORDER = 1000000;
+// An item is suggested when its estimated stock is below this value.
+export const SUGGEST_BELOW = 0.5;
+// Ignore the estimate when the last purchase is older than this many times the usual gap between purchases.
+export const STALE_FACTOR = 2;
+const MAX_PURCHASES = 6;
+
+export const normalizeString = (str) =>
+	String(str)
+		.toLowerCase()
+		.normalize('NFD')
+		.replace(/[̀-ͯ]/g, '')
+		.trim();
+
+/* global globalThis */
+const newId = () =>
+	globalThis.crypto?.randomUUID ? globalThis.crypto.randomUUID() : 'id-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+
+export const todayStr = (date = new Date()) =>
+	`${date.getFullYear()}/${String(date.getMonth() + 1).padStart(2, '0')}/${String(date.getDate()).padStart(2, '0')}`;
+
+const parseDay = (str) => new Date(+str.slice(0, 4), +str.slice(5, 7) - 1, +str.slice(8, 10));
+// Whole days from a to b (dates as 'YYYY/MM/DD'). Math.round absorbs daylight-saving hours.
+export const daysBetween = (a, b) => Math.round((parseDay(b) - parseDay(a)) / 86400000);
+
+// Firebase drops empty arrays and may return arrays with holes as objects.
+const asArray = (v) => (Array.isArray(v) ? v.filter(Boolean) : v && typeof v === 'object' ? Object.values(v).filter(Boolean) : []);
+
+export const normalizeData = (data) => ({
+	itemsList: asArray(data?.itemsList),
+	shoppingList: asArray(data?.shoppingList),
+	shoppingHistory: asArray(data?.shoppingHistory),
+});
+
+const clone = (data) => JSON.parse(JSON.stringify(normalizeData(data)));
+
+// ---------- Prediction ----------
+
+// Usage per week and estimated stock left for one item, from its purchase history.
+// Rate = everything bought before the last purchase, divided by the days between the first and the last purchase
+// (the last purchase is still in stock, so it is not counted as used).
+export const trendStats = (itemId, history, today = todayStr()) => {
+	const byDay = new Map();
+	for (const h of history) {
+		if (h.itemId !== itemId || !h.date) continue;
+		byDay.set(h.date, (byDay.get(h.date) || 0) + (+h.qty || 0));
+	}
+	const purchases = [...byDay.entries()]
+		.sort((a, b) => a[0].localeCompare(b[0]))
+		.slice(-MAX_PURCHASES)
+		.map(([date, qty]) => ({ date, qty }));
+
+	if (purchases.length < 2) return { avgWeek: null, expectedStock: null };
+
+	const first = purchases[0];
+	const last = purchases[purchases.length - 1];
+	const spanDays = daysBetween(first.date, last.date);
+	const used = purchases.slice(0, -1).reduce((sum, p) => sum + p.qty, 0);
+	const perDay = used / spanDays;
+	const avgWeek = perDay * 7;
+
+	const daysSinceLast = Math.max(0, daysBetween(last.date, today));
+	const avgGapDays = spanDays / (purchases.length - 1);
+	if (daysSinceLast > STALE_FACTOR * avgGapDays) return { avgWeek, expectedStock: null };
+
+	return { avgWeek, expectedStock: last.qty - daysSinceLast * perDay };
+};
+
+// Items that are probably running out and are not already on the list (lowest stock first).
+export const suggestions = (data, today = todayStr()) => {
+	const d = normalizeData(data);
+	const onList = new Set(d.shoppingList.filter((s) => !s.bought).map((s) => s.itemId));
+	return d.itemsList
+		.filter((i) => !onList.has(i.id))
+		.map((i) => ({ ...i, ...trendStats(i.id, d.shoppingHistory, today) }))
+		.filter((i) => i.expectedStock !== null && i.expectedStock < SUGGEST_BELOW)
+		.sort((a, b) => a.expectedStock - b.expectedStock);
+};
+
+// ---------- Views ----------
+
+// Shopping list joined with item name/order: not bought first, then store order.
+export const listView = (data) => {
+	const d = normalizeData(data);
+	const items = new Map(d.itemsList.map((i) => [i.id, i]));
+	return d.shoppingList
+		.map((s) => {
+			const item = items.get(s.itemId);
+			return { ...s, name: item ? item.name : s.name, order: item ? item.order : s.order, section: item ? item.section : undefined };
+		})
+		.sort((a, b) => (a.bought === b.bought ? a.order - b.order : a.bought ? 1 : -1));
+};
+
+export const splitNames = (text) =>
+	String(text || '')
+		.split(/ e | and |, |;|\n/)
+		.map((s) => s.trim())
+		.filter(Boolean);
+
+// Find a shopping-list entry by id or by (partial) name.
+export const findListEntry = (data, query) => {
+	const list = listView(data);
+	const q = normalizeString(query);
+	return (
+		list.find((s) => s.id === query) ||
+		list.find((s) => normalizeString(s.name) === q) ||
+		list.find((s) => normalizeString(s.name).startsWith(q)) ||
+		list.find((s) => normalizeString(s.name).includes(q))
+	);
+};
+
+// ---------- Changes (each returns a new data object) ----------
+
+export const addItems = (data, text) => {
+	const d = clone(data);
+	for (const name of splitNames(text)) {
+		const key = normalizeString(name);
+		let item = d.itemsList.find((i) => normalizeString(i.name) === key);
+		if (!item) {
+			item = { id: newId(), name, searchable: key, order: NEW_ITEM_ORDER };
+			d.itemsList.push(item);
+		}
+		const entry = d.shoppingList.find((s) => s.itemId === item.id);
+		if (!entry) {
+			d.shoppingList.push({ id: newId(), itemId: item.id, qty: 1, bought: false, name: item.name, order: item.order });
+		} else if (entry.bought) {
+			// Already bought before and still on the list: put it back as "to buy".
+			entry.bought = false;
+			entry.qty = 1;
+		}
+	}
+	return d;
+};
+
+export const setBought = (data, entryId, bought, today = todayStr()) => {
+	const d = clone(data);
+	const entry = d.shoppingList.find((s) => s.id === entryId);
+	if (!entry || entry.bought === bought) return d;
+	entry.bought = bought;
+	if (bought) {
+		const already = d.shoppingHistory.find((h) => h.itemId === entry.itemId && h.date === today);
+		if (already) already.qty += entry.qty;
+		else d.shoppingHistory.push({ itemId: entry.itemId, qty: entry.qty, date: today });
+		// New items have no place in the store yet: learn it from the items bought just before.
+		const item = d.itemsList.find((i) => i.id === entry.itemId);
+		if (item && item.order === NEW_ITEM_ORDER) {
+			const boughtIds = new Set(d.shoppingList.filter((s) => s.bought && s.id !== entryId).map((s) => s.itemId));
+			const orders = d.itemsList.filter((i) => boughtIds.has(i.id) && i.order !== NEW_ITEM_ORDER).map((i) => i.order);
+			item.order = orders.length ? Math.max(...orders) + 0.5 : 1;
+			entry.order = item.order;
+		}
+	} else {
+		const i = d.shoppingHistory.findIndex((h) => h.itemId === entry.itemId && h.date === today);
+		if (i >= 0) {
+			d.shoppingHistory[i].qty -= entry.qty;
+			if (d.shoppingHistory[i].qty <= 0) d.shoppingHistory.splice(i, 1);
+		}
+	}
+	return d;
+};
+
+export const changeQty = (data, entryId, delta, today = todayStr()) => {
+	const d = clone(data);
+	const entry = d.shoppingList.find((s) => s.id === entryId);
+	if (!entry || entry.qty + delta < 1) return d;
+	entry.qty += delta;
+	if (entry.bought) {
+		const h = d.shoppingHistory.find((x) => x.itemId === entry.itemId && x.date === today);
+		if (h) h.qty = Math.max(1, h.qty + delta);
+	}
+	return d;
+};
+
+export const removeEntry = (data, entryId) => {
+	const d = clone(data);
+	d.shoppingList = d.shoppingList.filter((s) => s.id !== entryId);
+	return d;
+};
+
+export const clearList = (data) => ({ ...clone(data), shoppingList: [] });
+
+export const renameItem = (data, itemId, name) => {
+	const d = clone(data);
+	const item = d.itemsList.find((i) => i.id === itemId);
+	if (!item || !name || !name.trim()) return d;
+	item.name = name.trim();
+	item.searchable = normalizeString(name);
+	for (const s of d.shoppingList) if (s.itemId === itemId) s.name = item.name;
+	return d;
+};
+
+// Store walk order from tools/lidl-route.json: section n, position p -> order n*1000 + p.
+export const applyRoute = (data, route) => {
+	const d = clone(data);
+	const where = new Map();
+	route.sections.forEach((sec, n) => sec.items.forEach((name, p) => where.set(normalizeString(name), { section: sec.name, order: (n + 1) * 1000 + p })));
+	const missing = [];
+	for (const item of d.itemsList) {
+		const w = where.get(normalizeString(item.name));
+		if (w) Object.assign(item, w);
+		else missing.push(item.name);
+	}
+	const orders = new Map(d.itemsList.map((i) => [i.id, i.order]));
+	for (const s of d.shoppingList) if (orders.has(s.itemId)) s.order = orders.get(s.itemId);
+	return { data: d, missing };
+};
