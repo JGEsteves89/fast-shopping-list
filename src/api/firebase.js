@@ -17,7 +17,9 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const analytics = getAnalytics(app);
 const database = getDatabase(app);
-const apiRef = ref(database, 'api');
+// REACT_APP_DB_PATH lets a test build use a copy of the list. The real list is 'api'.
+const apiRef = ref(database, process.env.REACT_APP_DB_PATH || 'api');
+const connectedRef = ref(database, '.info/connected');
 
 logEvent(analytics, 'APP_START');
 
@@ -29,6 +31,8 @@ const api = {
             (snapshot) => onData(normalizeData(snapshot.val())),
             (error) => console.error(error)
         ),
+    // Calls onChange(true/false) when the connection to the server comes or goes.
+    onConnection: (onChange) => onValue(connectedRef, (snapshot) => onChange(snapshot.val() === true)),
     // Applies change(data) to the newest server copy, so two people never overwrite each other.
     mutate: (change) => {
         logEvent(analytics, 'POST_DATA_EVENT');

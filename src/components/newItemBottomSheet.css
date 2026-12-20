@@ -1,18 +1,34 @@
 .search {
-	background-color: #ffffff1a;
+	background-color: #eef1f5;
+	border-radius: 0.5rem;
 	display: flex;
-	justify-content: space-between;
+	align-items: center;
 }
 .list-item {
-	background-color: rgba(255, 255, 255, 0.025);
-	border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+	border-bottom: 1px solid #dde3ea;
+	min-height: 3.25rem;
+}
+.list-item-on .MuiListItemText-primary {
+	color: #5b6b76;
+}
+.add-row {
+	background: #e8f0fb;
 	border-radius: 0.5rem;
-	margin-block: 0.2rem;
-	cursor: pointer;
-	display: flex;
-	flex-direction: column;
-	align-items: flex-start !important;
+	margin-top: 0.5rem;
+	min-height: 3.25rem;
 }
-.list-item:hover {
-	background-color: rgba(255, 255, 255, 0.05);
+.stock-status {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.4rem;
+	font-size: 0.8125rem;
+	color: #4a5b6b;
 }
+.stock-dot {
+	width: 0.6rem;
+	height: 0.6rem;
+	border-radius: 50%;
+	background: #888;
+}
+.stock-out .stock-dot { background: #d32f2f; }
+.stock-low .stock-dot { background: #f08a00; }

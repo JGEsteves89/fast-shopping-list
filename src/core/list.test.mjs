@@ -156,3 +156,63 @@ test('move works with equal places (new items) and only inside not-bought items'
 	d = core.setBought(d, leite, true, '2026/12/08');
 	assert.equal(core.listView(core.moveItem(d, leite, -1)).at(-1).name, 'Leite');
 });
+
+// ---------- UX review ----------
+const sample = () => ({
+	itemsList: [
+		{ id: 'a', name: 'Leite', order: 1 },
+		{ id: 'b', name: 'Ovos', order: 2 },
+		{ id: 'c', name: 'Pão', order: 3 },
+	],
+	shoppingList: [
+		{ id: 'e1', itemId: 'a', qty: 2, bought: true },
+		{ id: 'e2', itemId: 'b', qty: 1, bought: false },
+		{ id: 'e3', itemId: 'c', qty: 1, bought: true },
+	],
+	shoppingHistory: [],
+});
+
+test('clearBought keeps only the open entries', () => {
+	const d = core.clearBought(sample());
+	assert.deepEqual(d.shoppingList.map((s) => s.id), ['e2']);
+	assert.equal(d.itemsList.length, 3); // the item catalogue is not touched
+});
+
+test('restoreEntries puts entries back once, with the same data', () => {
+	const before = sample();
+	const after = core.clearBought(before);
+	const restored = core.restoreEntries(after, before.shoppingList.filter((s) => s.bought));
+	assert.equal(restored.shoppingList.length, 3);
+	assert.deepEqual(restored.shoppingList.find((s) => s.id === 'e1'), before.shoppingList[0]);
+	assert.equal(core.restoreEntries(restored, before.shoppingList).shoppingList.length, 3);
+});
+
+test('stockLabel: out, low, or nothing', () => {
+	assert.equal(core.stockLabel(-1.1), 'out');
+	assert.equal(core.stockLabel(0), 'out');
+	assert.equal(core.stockLabel(0.4), 'low');
+	assert.equal(core.stockLabel(1), null);
+	assert.equal(core.stockLabel(3.2), null);
+	assert.equal(core.stockLabel(null), null);
+	assert.equal(core.stockLabel(undefined), null);
+});
+
+test('containsInOrder matches letters in order, ignoring accents and case', () => {
+	assert.ok(core.containsInOrder('Pão de forma', 'pao'));
+	assert.ok(core.containsInOrder('Leite', 'lei'));
+	assert.ok(!core.containsInOrder('Leite', 'xyzzy'));
+	assert.ok(!core.containsInOrder('Leite', 'etl'));
+});
+
+test('closeItem finds a near-duplicate but not an exact match', () => {
+	const items = [{ id: 'x', name: 'Esparguete' }, { id: 'y', name: 'Leite' }];
+	assert.equal(core.closeItem(items, 'Espaguete').id, 'x');
+	assert.equal(core.closeItem(items, 'Esparguete'), null);
+	assert.equal(core.closeItem(items, 'Leit'), null); // too short to guess
+	assert.equal(core.closeItem(items, 'Manteiga'), null);
+});
+
+test('groupBySection keeps walking order and puts "Outros" last', () => {
+	const g = core.groupBySection([{ id: 1 }, { id: 2, section: 'Fruta' }, { id: 3, section: 'Fruta' }, { id: 4, section: 'Pão' }]);
+	assert.deepEqual(g.map((x) => [x.name, x.entries.length]), [['Fruta', 2], ['Pão', 1], ['Outros', 1]]);
+});

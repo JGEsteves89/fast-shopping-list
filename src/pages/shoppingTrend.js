@@ -1,115 +1,77 @@
-import { useState, useEffect } from 'react';
-import { Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Box, IconButton } from '@mui/material';
-
+import { useMemo, useState } from 'react';
+import { Box, IconButton, Typography } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
+
 import useStore from '../store/store.js';
+import { StockStatus } from '../components/newItemBottomSheet.js';
+import { stockLabel } from '../core/list.mjs';
+import strings from '../strings.js';
 import './shoppingTrend.css';
+import '../pages/shoppingList.css';
 
+const rank = (i) => {
+	const l = stockLabel(i.stock);
+	return l === 'out' ? 0 : l === 'low' ? 1 : 2;
+};
+
+// "A acabar": items that probably need to be bought, with a + button to put them on the list.
 function ShoppingTrend() {
-	const itemsList = useStore((state) => state.itemsList);
-	const shoppingHistory = useStore((state) => state.shoppingHistory);
-	const getTrendStats = useStore((state) => state.getTrendStats);
-	const addShoppingItem = useStore((state) => state.addShoppingItem);
-	const [shoppingTrend, setShoppingTrend] = useState([]);
-	const [itemsAdded, setItemsAdded] = useState([]);
-	const addItem = (item) => {
-		// Handle button click for the specific row...
-		//console.log(item.name);
-		setItemsAdded([...itemsAdded, item.id]);
-		addShoppingItem(item.name);
+	const itemsList = useStore((s) => s.itemsList);
+	const shoppingList = useStore((s) => s.shoppingList);
+	const addShoppingItem = useStore((s) => s.addShoppingItem);
+	const notify = useStore((s) => s.notify);
+	const [added, setAdded] = useState([]);
+
+	const onList = useMemo(() => new Set(shoppingList.filter((e) => !e.bought).map((e) => e.itemId)), [shoppingList]);
+	const { withData, noData } = useMemo(() => {
+		const hasData = (i) => i.stock != null && !Number.isNaN(+i.stock);
+		const sorted = [...itemsList].sort((a, b) => rank(a) - rank(b) || (a.stock ?? 0) - (b.stock ?? 0));
+		return { withData: sorted.filter(hasData), noData: sorted.filter((i) => !hasData(i)) };
+	}, [itemsList]);
+
+	const row = (i) => {
+		const isOn = onList.has(i.id) || added.includes(i.id);
+		const week = i.avgWeek ? Math.round(i.avgWeek * 10) / 10 : 0;
+		return (
+			<div className="trend-row" key={i.id}>
+				<div className="trend-info">
+					<div className="trend-name">{i.name}</div>
+					<div className="trend-meta">
+						<StockStatus stock={i.stock} />
+						{week > 0 && <span>{strings.perWeek(String(week).replace('.', ','))}</span>}
+					</div>
+				</div>
+				{isOn ? (
+					<span className="on-list">{strings.onList}</span>
+				) : (
+					<IconButton
+						color="primary"
+						sx={{ width: 44, height: 44, border: '1px solid #c5cdd6' }}
+						aria-label={strings.addToList(i.name)}
+						onClick={() => {
+							setAdded([...added, i.id]);
+							addShoppingItem(i.name);
+							notify(strings.added(i.name));
+						}}>
+						<AddIcon />
+					</IconButton>
+				)}
+			</div>
+		);
 	};
-	const columns = [
-		{ field: 'name', headerName: 'Name', type: 'string', flex: 1, minWidth: 120, sortable: true, editable: false },
-		{ field: 'averagePerWeek', headerName: 'Avg', type: 'number', width: 65, sortable: true, editable: false },
-		{ field: 'estimatedStock', headerName: 'Stock', type: 'number', width: 65, sortable: true, editable: false },
-		{ field: 'order', headerName: 'Order', type: 'number', width: 65, sortable: true, editable: false },
-		{
-			field: 'actions',
-			headerName: 'Add',
-			width: 65,
-		},
-	];
-
-	useEffect(() => {
-		let newShoppingTrend = [];
-		for (const item of itemsList) {
-			// if (item.name === 'Queijo') {
-			const { avgWeek, expectedStock } = getTrendStats(item.id);
-			// }
-			// const purchases = shoppingHistory
-			// 	.filter((i) => i.itemId === item.id)
-			// 	.sort((a, b) => MyDate.compareMyDateStr(a.date, b.date))
-			// 	.splice(0, 5);
-
-			// let boughtInTheLastWeek = 0;
-			// const purchasesPerDay = purchases.map((purchase, i) => {
-			// 	const nextPurchaseDate = purchase[i + 1] ? purchase[i + 1].date : new MyDate().toString();
-			// 	if (MyDate.daysStrDiff(new MyDate().toString(), purchase.date) <= 7) {
-			// 		boughtInTheLastWeek += purchase.qty;
-			// 	}
-			// 	return { qty: purchase.qty, days: MyDate.daysStrDiff(nextPurchaseDate, purchase.date) };
-			// });
-			// const totalDays = (purchasesPerDay.length < 2 ? 0 : purchasesPerDay.reduce((prev, cur) => (prev += cur.days), 0)) + 1;
-			// const totalPurchases = purchasesPerDay.length < 2 ? 0 : purchasesPerDay.reduce((prev, cur) => (prev += cur.qty), 0);
-			// const averagePerWeek = (totalPurchases / totalDays) * 7;
-			// const lastBought = purchases.length !== 0 ? purchasesPerDay[purchasesPerDay.length - 1] : { qty: 0, days: 0 };
-			// const estimatedStock = lastBought.qty - (averagePerWeek / 7) * lastBought.days;
-
-			newShoppingTrend.push({
-				...item,
-				...{
-					averagePerWeek: avgWeek == null || isNaN(+avgWeek) ? 'n/a' : avgWeek.toFixed(1),
-					estimatedStock: expectedStock == null || isNaN(+expectedStock) ? 'n/a' : expectedStock.toFixed(1),
-				},
-			});
-		}
-		newShoppingTrend = newShoppingTrend
-			.sort((a, b) => (a.estimatedStock === 'n/a' ? -1000 : a.estimatedStock) - (b.estimatedStock === 'n/a' ? -1000 : b.estimatedStock))
-			.sort((a, b) => (a.estimatedStock === 'n/a' ? 1 : -1) - (b.estimatedStock === 'n/a' ? 1 : -1));
-		setShoppingTrend(newShoppingTrend);
-	}, [itemsList, shoppingHistory, getTrendStats]);
 
 	return (
-		<Box
-			className="shopping-list-container"
-			sx={{
-				width: '100%',
-				position: 'relative',
-				overflow: 'auto',
-				maxHeight: '82vh',
-				height: '85vh',
-				padding: '1rem',
-				margin: '1rem',
-				'& ul': { padding: 0 },
-			}}>
-			<span className="side-note">Avg = used per week. Stock = estimated quantity left at home.</span>
-			<TableContainer>
-				<Table>
-					<TableHead sx={{ border: '1px solid white' }}>
-						<TableRow>
-							{columns.map((column) => (
-								<TableCell key={column.field}>{column.headerName}</TableCell>
-							))}
-						</TableRow>
-					</TableHead>
-					<TableBody>
-						{shoppingTrend.map((row) => (
-							<TableRow key={row.id}>
-								{columns.map((column) => {
-									if (column.field !== 'actions') return <TableCell key={column.field}>{row[column.field]}</TableCell>;
-									return (
-										<TableCell key={column.field} sx={{ display: 'flex', flexFlow: 'row' }}>
-											<IconButton color="secondary" disabled={itemsAdded.includes(row.id)} onClick={() => addItem(row)}>
-												<AddIcon />
-											</IconButton>
-										</TableCell>
-									);
-								})}
-							</TableRow>
-						))}
-					</TableBody>
-				</Table>
-			</TableContainer>
+		<Box className="shopping-list-container">
+			<Typography variant="h6" component="h2">
+				{strings.lowTitle}
+			</Typography>
+			<Typography variant="body2" sx={{ mb: 1 }}>
+				{strings.lowHint}
+			</Typography>
+			{withData.map(row)}
+			{noData.length > 0 && <div className="trend-divider">{strings.noData}</div>}
+			{noData.map(row)}
+			<div className="version">{strings.version}</div>
 		</Box>
 	);
 }

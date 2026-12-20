@@ -1,37 +1,20 @@
 import { createTheme } from '@mui/material/styles';
+// Light, flat look. Blue (#22416c) is used for the header and as the accent colour.
 const defaultTheme = createTheme({
 	palette: {
-		type: 'dark',
-		primary: {
-			main: '#22416c',
-			light: '#224e7a',
-			dark: '#28666d',
-			contrastText: '#97c9ce',
-		},
-		secondary: {
-			main: '#74b9c2',
-		},
-		background: {
-			default: '#22416c',
-			paper: '#2c548c',
-		},
-		text: {
-			primary: '#ddebe7',
-			secondary: '#74b9c2',
-			disabled: 'rgba(173,202,203,0.58)',
-			hint: 'rgba(116,185,194,0.53)',
-		},
+		mode: 'light',
+		primary: { main: '#22416c', contrastText: '#ffffff' },
+		secondary: { main: '#22416c' },
+		error: { main: '#b3261e' },
+		background: { default: '#f4f6f9', paper: '#ffffff' },
+		text: { primary: '#1b2a3a', secondary: '#4a5b6b', disabled: '#6b7b88' },
+		divider: '#dde3ea',
 	},
 	typography: {
-		h4: {
-			fontSize: '1.5rem',
-			fontWeight: 600,
-			lineHeight: 1,
-			letterSpacing: '-0.03em',
-		},
-		subtitle1: {
-			fontSize: '1.2rem',
-		},
+		fontSize: 16,
+		h6: { fontSize: '1.25rem', fontWeight: 600 },
+		subtitle1: { fontSize: '1.0625rem' },
+		body2: { fontSize: '0.8125rem' },
 	},
 });
 export default defaultTheme;

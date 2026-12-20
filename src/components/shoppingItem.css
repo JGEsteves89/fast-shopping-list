@@ -1,45 +1,59 @@
-.item-card {
-	display: grid;
-	grid-template-columns: 20px auto 40px 40px 30px 30px;
+.item-row {
+	display: flex;
 	align-items: center;
-	max-width: 30rem;
-	min-height: 3rem;
-	margin-block: 0.2rem;
-	margin-inline: 0.5rem;
-	padding-block: 0.2rem;
-	padding-inline: 0.5rem;
-	box-shadow: 3px 5px 15px -7px rgba(0, 0, 0, 0.15) !important;
-	border-radius: 0.5rem;
-	border: 0.01em solid rgba(255, 255, 255, 0.062);
+	min-height: 3.5rem;
+	margin-block: 0.5rem;
+	padding-inline: 0.25rem 0.25rem;
+	background: #fff;
+	border-bottom: 1px solid #dde3ea;
+	border-top: 1px solid #dde3ea;
+	touch-action: pan-y;
+	transition: background-color 0.4s;
 }
-.item-card-bought {
-	filter: brightness(75%);
+.item-row-flash {
+	background: #dcebff;
 }
-.MuiMenu-list {
+.item-name {
+	flex: 1;
+	min-width: 0;
 	display: flex;
-	flex-direction: row;
-	padding-block: 0.1rem !important;
+	align-items: center;
+	gap: 0.5rem;
+	cursor: pointer;
+	font-size: 1.0625rem;
+	min-height: 3.5rem;
 }
-.MuiMenuItem-root {
-	padding-inline: 0.6rem !important;
+.item-name-text {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
 }
-#basic-menu {
-	transform: translate(6%, 2.5%);
+.item-qty {
+	flex: none;
+	background: #22416c;
+	color: #fff;
+	border-radius: 1rem;
+	padding: 0.05rem 0.55rem;
+	font-size: 0.8125rem;
+	font-weight: 600;
 }
-.add-remove-buttons {
-	display: flex;
-	flex-direction: column;
-	justify-content: center;
-	min-height: 100%;
-	padding: 0 !important;
-	margin: 0 !important;
-	margin-right: 0.3rem !important;
+.item-row-bought .item-name-text {
+	text-decoration: line-through;
+	color: #5b6b76;
 }
-.add-remove-button {
-	margin: 1px !important;
-	min-height: 100%;
-	min-width: 100%;
-	background-color: #0000000f !important;
-	border-radius: 5px !important;
-	font-size: small !important;
+.tick {
+	width: 2.75rem;
+	height: 2.75rem;
+	flex: none;
+}
+.tick-icon-on {
+	animation: tick-pop 150ms ease-out;
+}
+@keyframes tick-pop {
+	from { transform: scale(0.6); }
+	to { transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+	.tick-icon-on { animation: none; }
+	.item-row { transition: none; }
 }

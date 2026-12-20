@@ -1,6 +1,6 @@
 {
-	"short_name": "fast-shopping-list",
-	"name": "Fast shopping list",
+	"short_name": "Compras",
+	"name": "Lista de compras",
 	"icons": [
 		{
 			"src": "favicon.ico",
@@ -20,6 +20,6 @@
 	],
 	"start_url": ".",
 	"display": "standalone",
-	"theme_color": "#000000",
-	"background_color": "#ffffff"
+	"theme_color": "#22416c",
+	"background_color": "#22416c"
 }

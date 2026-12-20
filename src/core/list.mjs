@@ -237,3 +237,79 @@ export const moveItem = (data, entryId, direction) => {
 	if (moved && neighbour && neighbour.section) moved.section = neighbour.section;
 	return d;
 };
+
+// ---------- Added for the UX review ----------
+
+// Keep only the entries that are not bought yet (the "basket" is emptied).
+export const clearBought = (data) => {
+	const d = clone(data);
+	d.shoppingList = d.shoppingList.filter((s) => s.bought === false);
+	return d;
+};
+
+// Put entries back (used by "Desfazer"). Entries that are already there are not duplicated.
+export const restoreEntries = (data, entries) => {
+	const d = clone(data);
+	const have = new Set(d.shoppingList.map((s) => s.id));
+	for (const e of entries) if (!have.has(e.id)) d.shoppingList.push({ ...e });
+	return d;
+};
+
+// Plain status for an estimated stock number: 'out' (probably out), 'low' (running low) or null (say nothing).
+export const stockLabel = (stock) => {
+	if (stock == null || Number.isNaN(+stock)) return null;
+	if (stock <= 0) return 'out';
+	if (stock < 1) return 'low';
+	return null;
+};
+
+// True when every letter of `typed` is in `name` in the same order (both normalised).
+export const containsInOrder = (name, typed) => {
+	let i = 0;
+	for (const c of normalizeString(name)) if (c === normalizeString(typed)[i]) i++;
+	return i >= normalizeString(typed).length;
+};
+
+const editDistance = (a, b) => {
+	const row = Array.from({ length: b.length + 1 }, (_, j) => j);
+	for (let i = 1; i <= a.length; i++) {
+		let prev = row[0];
+		row[0] = i;
+		for (let j = 1; j <= b.length; j++) {
+			const tmp = row[j];
+			row[j] = Math.min(row[j] + 1, row[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1));
+			prev = tmp;
+		}
+	}
+	return row[b.length];
+};
+
+// An existing item whose name is almost the same as the typed name (1-2 letters different), but not equal.
+export const closeItem = (items, typed) => {
+	const t = normalizeString(typed);
+	if (t.length < 5) return null;
+	const max = t.length >= 9 ? 2 : 1;
+	let best = null;
+	for (const i of items) {
+		const n = normalizeString(i.name);
+		if (n === t) return null;
+		const dist = editDistance(n, t);
+		if (dist <= max && (!best || dist < best.dist)) best = { item: i, dist };
+	}
+	return best ? best.item : null;
+};
+
+// Open (not bought) entries grouped by Lidl section, in walking order. Entries without a section go last under "Outros".
+export const groupBySection = (entries, otherName = 'Outros') => {
+	const groups = [];
+	const find = (name) => groups.find((g) => g.name === name);
+	for (const e of entries) {
+		const name = e.section || otherName;
+		let g = find(name);
+		if (!g) groups.push((g = { name, entries: [] }));
+		g.entries.push(e);
+	}
+	const other = groups.findIndex((g) => g.name === otherName);
+	if (other >= 0 && other !== groups.length - 1) groups.push(groups.splice(other, 1)[0]);
+	return groups;
+};

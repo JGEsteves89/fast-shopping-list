@@ -34,6 +34,12 @@
 -   [ ] -   Update hamburger menu with the possible views.
 -   [ ] -   Check bug where bought items are not stored
 
+## UX review (20 Dec 2026)
+
+All 25 items of `IMPROVEMENTS.md` are built. All texts are in `src/strings.js` (pt-PT).
+To test the web app on a copy of the list (never the real one), build with `REACT_APP_DB_PATH=<copy name>`
+(the real list is the default `api`), and use `FSL_PATH=<copy name>` for the CLI.
+
 ## Terminal tool (CLI) and MCP server
 
 Needs a `.env` file in the repo root with the same `REACT_APP_*` Firebase settings as the web app build.

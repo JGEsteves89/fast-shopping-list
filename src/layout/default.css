@@ -1,27 +1,81 @@
+html, body, #root {
+	background: #f4f6f9;
+}
 .app-body {
-	min-width: 100vw;
 	min-height: 100vh;
+	min-height: 100dvh;
+	background: #f4f6f9;
+}
+.app-header {
+	position: sticky;
+	top: 0;
+	z-index: 1100;
+	height: calc(3.5rem + env(safe-area-inset-top));
+	padding-top: env(safe-area-inset-top);
+	box-sizing: border-box;
+	background: #22416c;
+	color: #fff;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding-inline: 1rem;
+}
+.app-header h1 {
+	margin: 0;
+	font-size: 1.25rem;
+	font-weight: 600;
+}
+.app-counter {
+	font-size: 0.9375rem;
+}
+.status-bar {
+	background: #fff3cd;
+	color: #4d3b00;
+	font-size: 0.875rem;
+	padding: 0.5rem 1rem;
+	text-align: center;
 }
 .app-content {
-	margin-block: 1.2rem;
-	min-width: 100%;
-	min-height: 100%;
+	/* room for the bottom bar and the big + button, so the last row is never covered */
+	padding-bottom: calc(5.5rem + 1.5rem + env(safe-area-inset-bottom));
 	display: flex;
 	flex-flow: column;
 	align-items: center;
-	justify-items: center;
+}
+.center-message {
+	text-align: center;
+	padding: 3rem 1rem;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 1rem;
+	color: #1b2a3a;
+}
+.bottom-bar {
+	position: fixed !important;
+	bottom: 0;
+	left: 0;
+	right: 0;
+	z-index: 1100;
+	padding-bottom: env(safe-area-inset-bottom);
+	background: #fff;
 }
 #add-button-icon {
 	background-color: #22416c;
 	border-radius: 50%;
-	font-size: 60px;
+	font-size: 3.5rem;
 	padding: 0.5rem;
-	color: #74b9c2 !important;
+	color: #fff !important;
 	transform: translate(0, -10px);
 }
 .MuiBottomNavigationAction-root {
-	color: rgba(173, 202, 203, 0.58) !important;
+	color: #4a5b6b !important;
+	min-height: 56px;
 }
 .MuiBottomNavigationAction-root.Mui-selected {
-	color: #74b9c2 !important;
+	color: #22416c !important;
+	font-weight: 600;
+}
+.MuiSnackbar-root {
+	bottom: calc(5.5rem + env(safe-area-inset-bottom)) !important;
 }

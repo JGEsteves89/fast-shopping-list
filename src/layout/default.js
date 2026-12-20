@@ -1,75 +1,112 @@
-import React from 'react';
-import {
-	CssBaseline,
-	Box,
-	Paper,
-	AppBar,
-	Toolbar,
-	Grid,
-	IconButton,
-	alpha,
-	Typography,
-	BottomNavigation,
-	BottomNavigationAction,
-	CircularProgress,
-} from '@mui/material';
-import MenuIcon from '@mui/icons-material/Menu';
+import React, { useEffect } from 'react';
+import { CssBaseline, Box, Paper, BottomNavigation, BottomNavigationAction, CircularProgress, Button, Snackbar, Typography } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import ShoppingBasketOutlinedIcon from '@mui/icons-material/ShoppingBasketOutlined';
 import TrendingUpOutlinedIcon from '@mui/icons-material/TrendingUpOutlined';
-import { useTheme } from '@mui/material/styles';
 
 import ShoppingList from '../pages/shoppingList.js';
 import ShoppingTrend from '../pages/shoppingTrend.js';
 import NewItemBottomSheet from '../components/newItemBottomSheet.js';
 import useStore from '../store/store.js';
+import strings from '../strings.js';
 import './default.css';
 
-function getCurrentPage(currentPage) {
-	if (currentPage === 2) {
-		return <ShoppingTrend />;
-	}
-	return <ShoppingList />;
-}
+const SLOW_MS = 10000;
 
 function DefaultLayout() {
-	const loading = useStore((state) => state.loading);
-	const theme = useTheme();
-	const [currentPage, setCurrentPage] = React.useState(0);
+	const loading = useStore((s) => s.loading);
+	const connected = useStore((s) => s.connected);
+	const open = useStore((s) => s.shoppingList.filter((e) => !e.bought).length);
+	const snackbar = useStore((s) => s.snackbar);
+	const closeSnackbar = useStore((s) => s.closeSnackbar);
+	const [page, setPage] = React.useState(0);
 	const [showAddItem, setShowAddItem] = React.useState(false);
+	const [slow, setSlow] = React.useState(false);
+
+	useEffect(() => {
+		window.scrollTo(0, 0);
+	}, [page]);
+
+	useEffect(() => {
+		if (!loading) return;
+		const t = setTimeout(() => setSlow(true), SLOW_MS);
+		return () => clearTimeout(t);
+	}, [loading]);
+
+	let content;
+	if (loading) {
+		content = slow ? (
+			<div className="center-message" role="alert">
+				<Typography>{strings.noConnection}</Typography>
+				<Button variant="contained" onClick={() => window.location.reload()} sx={{ minHeight: 48 }}>
+					{strings.retry}
+				</Button>
+			</div>
+		) : (
+			<div className="center-message" role="status">
+				<CircularProgress color="primary" />
+				<Typography>{strings.loading}</Typography>
+			</div>
+		);
+	} else {
+		content = page === 1 ? <ShoppingTrend /> : <ShoppingList goToLow={() => setPage(1)} />;
+	}
+
 	return (
-		<Box className="app-body" sx={gradientBackground(theme)}>
+		<Box className="app-body">
 			<CssBaseline />
-			<AppBar position="static">
-				<Toolbar>
-					<Grid item sx={{ width: '40px' }}>
-						<IconButton size="large" edge="start" aria-label="menu" color="secondary" sx={{ mr: 2 }}>
-							<MenuIcon />
-						</IconButton>
-					</Grid>
-					<Grid item sx={{ width: '100%' }}>
-						<Typography sx={{ textAlign: 'center', marginBlock: '0.5rem' }} color="secondary" variant="h4">
-							FAST SHOPPING LIST 1.5
-						</Typography>
-					</Grid>
-				</Toolbar>
-			</AppBar>
-			<Box className="app-content">{loading ? <CircularProgress color="secondary" /> : getCurrentPage(currentPage)}</Box>
+			<header className="app-header">
+				<h1>{page === 1 ? strings.lowTitle : strings.appTitle}</h1>
+				{page === 0 && !loading && <span className="app-counter">{strings.toBuy(open)}</span>}
+			</header>
+			{!connected && (
+				<div className="status-bar" role="status">
+					{strings.offlineBar}
+				</div>
+			)}
+			<main className="app-content">{content}</main>
 			<NewItemBottomSheet show={showAddItem} setShow={setShowAddItem} />
-			<Paper sx={{ position: 'fixed', bottom: 0, left: 0, right: 0 }} elevation={3}>
-				<BottomNavigation showLabels value={currentPage} onChange={(event, newCurrentPage) => setCurrentPage(newCurrentPage)}>
-					<BottomNavigationAction label="List" icon={<ShoppingBasketOutlinedIcon />} />
-					<BottomNavigationAction onClick={() => setShowAddItem(!showAddItem)} id="add-button" icon={<AddIcon id="add-button-icon" />} />
-					<BottomNavigationAction label="Settings" icon={<TrendingUpOutlinedIcon />} />
+			<Snackbar
+				key={snackbar ? snackbar.id : 'none'}
+				open={!!snackbar}
+				autoHideDuration={5000}
+				onClose={(e, reason) => reason !== 'clickaway' && closeSnackbar()}
+				message={snackbar?.message}
+				sx={{ zIndex: 1500 }}
+				action={
+					snackbar?.undo && (
+						<Button
+							color="inherit"
+							sx={{ minHeight: 44, color: '#9fd0ff', fontWeight: 700 }}
+							onClick={() => {
+								snackbar.undo();
+								closeSnackbar();
+							}}>
+							{strings.undo}
+						</Button>
+					)
+				}
+			/>
+			<Paper className="bottom-bar" elevation={3}>
+				<BottomNavigation
+					showLabels
+					value={page}
+					onChange={(event, v) => {
+						if (v !== 'add') setPage(v);
+					}}>
+					<BottomNavigationAction value={0} label={strings.tabList} icon={<ShoppingBasketOutlinedIcon />} />
+					<BottomNavigationAction
+						value="add"
+						onClick={() => setShowAddItem(true)}
+						id="add-button"
+						aria-label={strings.addButton}
+						icon={<AddIcon id="add-button-icon" />}
+					/>
+					<BottomNavigationAction value={1} label={strings.tabLow} icon={<TrendingUpOutlinedIcon />} />
 				</BottomNavigation>
 			</Paper>
 		</Box>
 	);
 }
 
-const gradientBackground = (theme) => {
-	return {
-		background: `linear-gradient(0deg, rgba(0,0,0,1) -150%, ${alpha(theme.palette.background.default, 1)} 100%)`,
-	};
-};
 export default DefaultLayout;
