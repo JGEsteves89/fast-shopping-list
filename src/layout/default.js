@@ -77,7 +77,7 @@ function DefaultLayout() {
 					snackbar?.undo && (
 						<Button
 							color="inherit"
-							sx={{ minHeight: 44, color: '#9fd0ff', fontWeight: 700 }}
+							sx={{ minHeight: 44, color: '#1f5f8f', fontWeight: 700 }}
 							onClick={() => {
 								snackbar.undo();
 								closeSnackbar();

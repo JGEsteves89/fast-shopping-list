@@ -3,15 +3,17 @@
 	align-items: center;
 	gap: 0.5rem;
 	min-height: 3.5rem;
-	border-bottom: 1px solid #dde3ea;
-	background: #fff;
+	border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+	background: #2c548c;
+	border-radius: 0.5rem;
+	margin-block: 0.25rem;
 	padding-inline: 0.5rem;
 }
 .trend-divider {
 	margin: 1.25rem 0.25rem 0.25rem;
 	font-size: 0.8125rem;
 	font-weight: 600;
-	color: #4a5b6b;
+	color: #9fd6dd;
 }
 .trend-info {
 	flex: 1;
@@ -28,11 +30,11 @@
 	flex-wrap: wrap;
 	gap: 0.25rem 0.75rem;
 	font-size: 0.8125rem;
-	color: #4a5b6b;
+	color: #c5dde0;
 }
 .on-list {
 	font-size: 0.875rem;
-	color: #2e6b3a;
+	color: #a5e3b0;
 	font-weight: 600;
 	padding-right: 0.5rem;
 	white-space: nowrap;
@@ -40,6 +42,6 @@
 .version {
 	text-align: center;
 	font-size: 0.75rem;
-	color: #55646f;
+	color: #b7c8cc;
 	margin: 2rem 0 0.5rem;
 }

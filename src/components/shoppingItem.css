@@ -4,14 +4,16 @@
 	min-height: 3.5rem;
 	margin-block: 0.5rem;
 	padding-inline: 0.25rem 0.25rem;
-	background: #fff;
-	border-bottom: 1px solid #dde3ea;
-	border-top: 1px solid #dde3ea;
+	background: #2c548c;
+	border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+	border-top: 1px solid rgba(255, 255, 255, 0.12);
+	border-radius: 0.5rem;
+	margin-inline: 0.25rem;
 	touch-action: pan-y;
 	transition: background-color 0.4s;
 }
 .item-row-flash {
-	background: #dcebff;
+	background: #3f6fae;
 }
 .item-name {
 	flex: 1;
@@ -30,8 +32,9 @@
 }
 .item-qty {
 	flex: none;
-	background: #22416c;
-	color: #fff;
+	background: #16304f;
+	color: #ddebe7;
+	border: 1px solid #74b9c2;
 	border-radius: 1rem;
 	padding: 0.05rem 0.55rem;
 	font-size: 0.8125rem;
@@ -39,7 +42,7 @@
 }
 .item-row-bought .item-name-text {
 	text-decoration: line-through;
-	color: #5b6b76;
+	color: #c9d8dc;
 }
 .tick {
 	width: 2.75rem;

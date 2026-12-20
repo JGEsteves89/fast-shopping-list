@@ -1,14 +1,14 @@
 import { createTheme } from '@mui/material/styles';
-// Light, flat look. Blue (#22416c) is used for the header and as the accent colour.
+// Same dark blue colours as the first version of the app.
 const defaultTheme = createTheme({
 	palette: {
-		mode: 'light',
-		primary: { main: '#22416c', contrastText: '#ffffff' },
-		secondary: { main: '#22416c' },
-		error: { main: '#b3261e' },
-		background: { default: '#f4f6f9', paper: '#ffffff' },
-		text: { primary: '#1b2a3a', secondary: '#4a5b6b', disabled: '#6b7b88' },
-		divider: '#dde3ea',
+		mode: 'dark',
+		primary: { main: '#9fd6dd', contrastText: '#16304f' },
+		secondary: { main: '#74b9c2' },
+		error: { main: '#ff9b94' },
+		background: { default: '#22416c', paper: '#2c548c' },
+		text: { primary: '#ddebe7', secondary: '#9fd6dd', disabled: '#b7c8cc' },
+		divider: 'rgba(255,255,255,0.14)',
 	},
 	typography: {
 		fontSize: 16,

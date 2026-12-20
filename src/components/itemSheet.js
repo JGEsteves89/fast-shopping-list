@@ -23,7 +23,7 @@ function ItemSheet({ entryId, onClose }) {
 			setName(null);
 		}
 	};
-	const btn = { width: 44, height: 44, border: '1px solid #c5cdd6' };
+	const btn = { width: 44, height: 44, border: '1px solid #74b9c2' };
 	return (
 		<BottomSheet show setShow={() => onClose()} title={item.name} label={strings.optionsOf(item.name)}>
 			<div style={{ display: 'flex', alignItems: 'center', gap: '1rem', padding: '0.5rem 0' }}>

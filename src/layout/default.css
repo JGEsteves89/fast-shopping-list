@@ -1,10 +1,11 @@
 html, body, #root {
-	background: #f4f6f9;
+	background: #22416c;
 }
 .app-body {
 	min-height: 100vh;
 	min-height: 100dvh;
-	background: #f4f6f9;
+	background: linear-gradient(0deg, #14284a 0%, #22416c 100%) fixed;
+	color: #ddebe7;
 }
 .app-header {
 	position: sticky;
@@ -29,8 +30,8 @@ html, body, #root {
 	font-size: 0.9375rem;
 }
 .status-bar {
-	background: #fff3cd;
-	color: #4d3b00;
+	background: #4a3b10;
+	color: #ffe9a6;
 	font-size: 0.875rem;
 	padding: 0.5rem 1rem;
 	text-align: center;
@@ -49,7 +50,7 @@ html, body, #root {
 	flex-direction: column;
 	align-items: center;
 	gap: 1rem;
-	color: #1b2a3a;
+	color: #ddebe7;
 }
 .bottom-bar {
 	position: fixed !important;
@@ -58,22 +59,23 @@ html, body, #root {
 	right: 0;
 	z-index: 1100;
 	padding-bottom: env(safe-area-inset-bottom);
-	background: #fff;
+	background: #2c548c !important;
 }
 #add-button-icon {
 	background-color: #22416c;
+	border: 2px solid #74b9c2;
 	border-radius: 50%;
 	font-size: 3.5rem;
 	padding: 0.5rem;
-	color: #fff !important;
+	color: #9fd6dd !important;
 	transform: translate(0, -10px);
 }
 .MuiBottomNavigationAction-root {
-	color: #4a5b6b !important;
+	color: #c5dde0 !important;
 	min-height: 56px;
 }
 .MuiBottomNavigationAction-root.Mui-selected {
-	color: #22416c !important;
+	color: #9fd6dd !important;
 	font-weight: 600;
 }
 .MuiSnackbar-root {

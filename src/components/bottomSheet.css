@@ -1,7 +1,7 @@
 .sheet-backdrop {
 	position: fixed;
 	inset: 0;
-	background: rgba(0, 0, 0, 0.35);
+	background: rgba(0, 0, 0, 0.55);
 	z-index: 1200;
 }
 .bottom-sheet {
@@ -15,6 +15,8 @@
 	max-height: 85dvh;
 	overflow: auto;
 	border-radius: 1rem 1rem 0 0 !important;
+	background: linear-gradient(0deg, #14284a 0%, #22416c 100%) !important;
+	color: #ddebe7;
 	margin: 0 auto;
 	max-width: 32rem;
 }

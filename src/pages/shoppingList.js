@@ -54,7 +54,7 @@ function ShoppingList({ goToLow }) {
 	if (entries.length === 0) {
 		return (
 			<Box className="shopping-list-container empty-state">
-				<ShoppingBasketOutlinedIcon sx={{ fontSize: 64, color: '#6b7b88' }} />
+				<ShoppingBasketOutlinedIcon sx={{ fontSize: 64, color: '#9fd6dd' }} />
 				<Typography variant="h6" component="h2">
 					{strings.emptyTitle}
 				</Typography>

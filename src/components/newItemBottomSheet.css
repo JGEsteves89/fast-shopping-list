@@ -1,18 +1,18 @@
 .search {
-	background-color: #eef1f5;
+	background-color: rgba(255, 255, 255, 0.1);
 	border-radius: 0.5rem;
 	display: flex;
 	align-items: center;
 }
 .list-item {
-	border-bottom: 1px solid #dde3ea;
+	border-bottom: 1px solid rgba(255, 255, 255, 0.12);
 	min-height: 3.25rem;
 }
 .list-item-on .MuiListItemText-primary {
-	color: #5b6b76;
+	color: #b7c8cc;
 }
 .add-row {
-	background: #e8f0fb;
+	background: rgba(116, 185, 194, 0.2);
 	border-radius: 0.5rem;
 	margin-top: 0.5rem;
 	min-height: 3.25rem;
@@ -22,13 +22,13 @@
 	align-items: center;
 	gap: 0.4rem;
 	font-size: 0.8125rem;
-	color: #4a5b6b;
+	color: #c5dde0;
 }
 .stock-dot {
 	width: 0.6rem;
 	height: 0.6rem;
 	border-radius: 50%;
-	background: #888;
+	background: #b7c8cc;
 }
-.stock-out .stock-dot { background: #d32f2f; }
-.stock-low .stock-dot { background: #f08a00; }
+.stock-out .stock-dot { background: #ff6b62; }
+.stock-low .stock-dot { background: #ffb347; }

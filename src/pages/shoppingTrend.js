@@ -46,7 +46,7 @@ function ShoppingTrend() {
 				) : (
 					<IconButton
 						color="primary"
-						sx={{ width: 44, height: 44, border: '1px solid #c5cdd6' }}
+						sx={{ width: 44, height: 44, border: '1px solid #74b9c2' }}
 						aria-label={strings.addToList(i.name)}
 						onClick={() => {
 							setAdded([...added, i.id]);
