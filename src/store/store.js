@@ -82,6 +82,7 @@ const useStore = create((set, get) => ({
     setItemBought: (id, bought) => get().mutate((d) => core.setBought(d, id, bought)),
     addShoppingItemQuantity: (id, qty) => get().mutate((d) => core.changeQty(d, id, qty)),
     moveShoppingItem: (id, direction) => get().mutate((d) => core.moveItem(d, id, direction)),
+    placeShoppingItem: (id, section, beforeId) => get().mutate((d) => core.placeItem(d, id, section, beforeId)),
     // Removes entries and offers "Desfazer" for a few seconds.
     removeEntries: (entries, message) => {
         const ids = new Set(entries.map((e) => e.id));

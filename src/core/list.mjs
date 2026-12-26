@@ -313,3 +313,42 @@ export const groupBySection = (entries, otherName = 'Outros') => {
 	if (other >= 0 && other !== groups.length - 1) groups.push(groups.splice(other, 1)[0]);
 	return groups;
 };
+
+// Drag and drop: put a not-bought entry in `section` (null = "Outros"), just before the entry `beforeId`
+// (null = at the end of that section). Section and place are saved on the item, like moveItem.
+export const placeItem = (data, entryId, section, beforeId = null) => {
+	const d = clone(data);
+	const open = listView(d).filter((s) => !s.bought);
+	const me = open.find((s) => s.id === entryId);
+	const item = me && d.itemsList.find((i) => i.id === me.itemId);
+	if (!item) return d;
+	const rest = open.filter((s) => s.id !== entryId);
+	const group = rest.filter((s) => (s.section || null) === section);
+	const found = group.findIndex((s) => s.id === beforeId);
+	const at = found < 0 ? group.length : found;
+	const prev = group[at - 1];
+	const next = group[at];
+	const all = rest.map((s) => s.order);
+	let low = prev?.order;
+	let high = next?.order;
+	if (!prev && next) low = Math.max(...all.filter((o) => o < next.order), next.order - 2);
+	if (prev && !next) high = Math.min(...all.filter((o) => o > prev.order), prev.order + 2);
+	const order = low === undefined ? me.order : (low + high) / 2;
+
+	const save = (s, value) => {
+		const it = d.itemsList.find((x) => x.id === s.itemId);
+		if (it) it.order = value;
+		for (const e of d.shoppingList) if (e.itemId === s.itemId) e.order = value;
+	};
+	save(me, order);
+	if (section) item.section = section;
+	else delete item.section;
+	// Items with the same place number (new items): push the following ones down so the drop position holds.
+	let last = order;
+	for (const s of group.slice(at)) {
+		if (s.order > last) break;
+		last += 0.001;
+		save(s, last);
+	}
+	return d;
+};

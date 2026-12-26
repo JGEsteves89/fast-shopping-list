@@ -5,7 +5,7 @@ const strings = {
 	tabLow: 'A acabar',
 	addButton: 'Adicionar item',
 	toBuy: (n) => `${n} por comprar`,
-	version: 'versão 1.6',
+	version: 'versão 1.7',
 
 	loading: 'A carregar a lista…',
 	noConnection: 'Sem ligação. Verifica a internet.',
@@ -33,6 +33,7 @@ const strings = {
 	rename: 'Mudar nome',
 	renameHelp: 'Muda o nome também nas sugestões.',
 	save: 'Guardar',
+	dragItem: (name) => `Arrastar ${name}`,
 	moveUp: 'Subir na lista',
 	moveDown: 'Descer na lista',
 	remove: 'Remover da lista',

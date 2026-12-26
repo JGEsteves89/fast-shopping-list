@@ -216,3 +216,34 @@ test('groupBySection keeps walking order and puts "Outros" last', () => {
 	const g = core.groupBySection([{ id: 1 }, { id: 2, section: 'Fruta' }, { id: 3, section: 'Fruta' }, { id: 4, section: 'Pão' }]);
 	assert.deepEqual(g.map((x) => [x.name, x.entries.length]), [['Fruta', 2], ['Pão', 1], ['Outros', 1]]);
 });
+
+test('drag and drop: new place inside a section and into another section, only that item changes', () => {
+	const start = core.addItems(
+		{
+			itemsList: [
+				{ id: 'a', name: 'A', order: 1001, section: 'Fruta' },
+				{ id: 'b', name: 'B', order: 1002, section: 'Fruta' },
+				{ id: 'c', name: 'C', order: 2001, section: 'Pão' },
+			],
+		},
+		'A, B, C, Nova'
+	);
+	const id = (d, name) => d.shoppingList.find((s) => s.name === name).id;
+	const shape = (d) => core.groupBySection(core.listView(d)).map((g) => `${g.name}:${g.entries.map((e) => e.name).join('')}`);
+	let d = core.placeItem(start, id(start, 'Nova'), 'Fruta', id(start, 'B'));
+	assert.deepEqual(shape(d), ['Fruta:ANovaB', 'Pão:C']);
+	assert.deepEqual(d.itemsList.slice(0, 3), start.itemsList.slice(0, 3)); // the others are untouched
+	d = core.placeItem(d, id(d, 'Nova'), 'Fruta', id(d, 'A'));
+	assert.deepEqual(shape(d), ['Fruta:NovaAB', 'Pão:C']);
+	d = core.placeItem(d, id(d, 'Nova'), 'Pão', null);
+	assert.deepEqual(shape(d), ['Fruta:AB', 'Pão:CNova']);
+	d = core.placeItem(d, id(d, 'A'), null, null);
+	assert.deepEqual(shape(d), ['Fruta:B', 'Pão:CNova', 'Outros:A']);
+});
+
+test('drag and drop between items with the same place number', () => {
+	let d = core.addItems(data(), 'Nova A, Nova B, Nova C');
+	const id = (name) => d.shoppingList.find((s) => s.name === name).id;
+	d = core.placeItem(d, id('Nova C'), null, id('Nova B'));
+	assert.deepEqual(core.listView(d).map((s) => s.name), ['Nova A', 'Nova C', 'Nova B']);
+});

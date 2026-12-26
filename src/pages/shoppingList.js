@@ -77,7 +77,7 @@ function ShoppingList({ goToLow }) {
 				</div>
 			)}
 			{groups.map((g) => (
-				<div key={g.name}>
+				<div key={g.name} data-section={g.name === strings.other ? '' : g.name}>
 					<div className="section-heading">{g.name}</div>
 					{g.entries.map(row)}
 				</div>
