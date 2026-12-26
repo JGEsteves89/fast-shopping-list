@@ -247,3 +247,28 @@ test('drag and drop between items with the same place number', () => {
 	d = core.placeItem(d, id('Nova C'), null, id('Nova B'));
 	assert.deepEqual(core.listView(d).map((s) => s.name), ['Nova A', 'Nova C', 'Nova B']);
 });
+
+test('undo: tick, add, remove and move are taken back, later changes by others stay', () => {
+	const start = core.addItems(data(), 'Pão, Leite');
+	const [bread, milk] = start.shoppingList;
+	const undone = (change) => {
+		const next = change(start);
+		return core.revertData(next, core.diffData(start, next));
+	};
+	const names = (d) => core.listView(d).map((s) => `${s.name}${s.bought ? '*' : ''}${s.qty}`);
+	for (const change of [
+		(d) => core.setBought(d, bread.id, true, '2026/12/08'),
+		(d) => core.addItems(d, 'Ovos, Coisa'),
+		(d) => core.changeQty(d, milk.id, 1),
+		(d) => core.removeEntry(d, milk.id),
+		(d) => core.placeItem(d, milk.id, null, null),
+	]) {
+		const d = undone(change);
+		assert.deepEqual(names(d), names(start));
+		assert.deepEqual(d.itemsList, start.itemsList);
+		assert.deepEqual(d.shoppingHistory, start.shoppingHistory);
+	}
+	const ticked = core.setBought(start, bread.id, true, '2026/12/08');
+	const other = core.addItems(ticked, 'Ovos');
+	assert.deepEqual(names(core.revertData(other, core.diffData(start, ticked))).sort(), ['Leite1', 'Ovos1', 'Pão1']);
+});

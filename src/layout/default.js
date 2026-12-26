@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import { CssBaseline, Box, Paper, BottomNavigation, BottomNavigationAction, CircularProgress, Button, Snackbar, Typography } from '@mui/material';
+import UndoIcon from '@mui/icons-material/Undo';
 import AddIcon from '@mui/icons-material/Add';
 import ShoppingBasketOutlinedIcon from '@mui/icons-material/ShoppingBasketOutlined';
 import TrendingUpOutlinedIcon from '@mui/icons-material/TrendingUpOutlined';
@@ -19,6 +20,8 @@ function DefaultLayout() {
 	const open = useStore((s) => s.shoppingList.filter((e) => !e.bought).length);
 	const snackbar = useStore((s) => s.snackbar);
 	const closeSnackbar = useStore((s) => s.closeSnackbar);
+	const canUndo = useStore((s) => s.undoSteps.length > 0);
+	const undo = useStore((s) => s.undo);
 	const [page, setPage] = React.useState(0);
 	const [showAddItem, setShowAddItem] = React.useState(false);
 	const [slow, setSlow] = React.useState(false);
@@ -57,7 +60,14 @@ function DefaultLayout() {
 			<CssBaseline />
 			<header className="app-header">
 				<h1>{page === 1 ? strings.lowTitle : strings.appTitle}</h1>
-				{page === 0 && !loading && <span className="app-counter">{strings.toBuy(open)}</span>}
+				<span className="app-header-end">
+					{page === 0 && !loading && <span className="app-counter">{strings.toBuy(open)}</span>}
+					{canUndo && (
+						<Button variant="outlined" color="inherit" startIcon={<UndoIcon />} onClick={() => undo()} sx={{ minHeight: 44 }}>
+							{strings.undo}
+						</Button>
+					)}
+				</span>
 			</header>
 			{!connected && (
 				<div className="status-bar" role="status">

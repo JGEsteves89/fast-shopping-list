@@ -5,7 +5,7 @@ const strings = {
 	tabLow: 'A acabar',
 	addButton: 'Adicionar item',
 	toBuy: (n) => `${n} por comprar`,
-	version: 'versão 1.7',
+	version: 'versão 1.8',
 
 	loading: 'A carregar a lista…',
 	noConnection: 'Sem ligação. Verifica a internet.',

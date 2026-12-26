@@ -23,6 +23,8 @@ const raw = (state) => ({
 });
 
 let snackId = 0;
+let stepId = 0;
+const UNDO_STEPS = 10;
 
 const useStore = create((set, get) => ({
     loading: true,
@@ -31,6 +33,7 @@ const useStore = create((set, get) => ({
     shoppingList: [],
     shoppingHistory: [],
     snackbar: null, // { id, message, undo }
+    undoSteps: [], // the last actions on this phone, newest last: { id, patch }
     pendingHighlight: [], // entries added while the add sheet is open
     highlight: [], // entries to flash on the list
     // Live: the list refreshes by itself when anyone changes it.
@@ -49,6 +52,27 @@ const useStore = create((set, get) => ({
             get().notify(strings.saveError);
         });
     },
+    // A change that "Desfazer" can take back. Returns the step id (or undefined when nothing changed).
+    act: (change) => {
+        const step = { id: ++stepId, patch: [] };
+        get().mutate((d) => {
+            const next = change(d);
+            // The last run is the one that gets saved (new items get their ids here).
+            step.patch = core.diffData(d, next);
+            return next;
+        });
+        if (!step.patch.length) return;
+        set({ undoSteps: [...get().undoSteps, step].slice(-UNDO_STEPS) });
+        return step.id;
+    },
+    // Takes back one step: the given one, or the newest.
+    undo: (id) => {
+        const steps = get().undoSteps;
+        const step = id ? steps.find((s) => s.id === id) : steps[steps.length - 1];
+        if (!step) return;
+        set({ undoSteps: steps.filter((s) => s !== step), snackbar: null });
+        get().mutate((d) => core.revertData(d, step.patch));
+    },
     // Adds from the add sheet. Says what happened and remembers the new rows to flash later.
     addFromSheet: (text) => {
         const names = core.splitNames(text);
@@ -59,8 +83,11 @@ const useStore = create((set, get) => ({
         // A name that is already on the list gets +1; the others are added.
         const again = names.filter((n, i) => had.has(keys[i]));
         const fresh = names.filter((n, i) => !had.has(keys[i]));
-        for (const n of again) get().mutate((d) => core.changeQty(d, had.get(core.normalizeString(n)).id, 1));
-        if (fresh.length) get().mutate((d) => core.addItems(d, fresh.join(', ')));
+        // One action = one undo step, also when several items are added.
+        get().act((d) => {
+            const more = again.reduce((x, n) => core.changeQty(x, had.get(core.normalizeString(n)).id, 1), d);
+            return fresh.length ? core.addItems(more, fresh.join(', ')) : more;
+        });
         const after = get().shoppingList;
         const ids = keys.map((k) => after.find((s) => core.normalizeString(s.name) === k)?.id).filter(Boolean);
         set({ pendingHighlight: [...get().pendingHighlight, ...ids] });
@@ -76,19 +103,18 @@ const useStore = create((set, get) => ({
         if (ids.length) set({ highlight: ids, pendingHighlight: [] });
     },
     clearHighlight: () => set({ highlight: [] }),
-    addShoppingItem: (itemName) => itemName && get().mutate((d) => core.addItems(d, itemName)),
-    addSeveralShoppingItem: (itemNames) => itemNames && get().mutate((d) => core.addItems(d, itemNames)),
+    addShoppingItem: (itemName) => itemName && get().act((d) => core.addItems(d, itemName)),
+    addSeveralShoppingItem: (itemNames) => itemNames && get().act((d) => core.addItems(d, itemNames)),
     changeItemName: (itemId, name) => get().mutate((d) => core.renameItem(d, itemId, name)),
-    setItemBought: (id, bought) => get().mutate((d) => core.setBought(d, id, bought)),
+    setItemBought: (id, bought) => get().act((d) => core.setBought(d, id, bought)),
     addShoppingItemQuantity: (id, qty) => get().mutate((d) => core.changeQty(d, id, qty)),
-    moveShoppingItem: (id, direction) => get().mutate((d) => core.moveItem(d, id, direction)),
-    placeShoppingItem: (id, section, beforeId) => get().mutate((d) => core.placeItem(d, id, section, beforeId)),
+    moveShoppingItem: (id, direction) => get().act((d) => core.moveItem(d, id, direction)),
+    placeShoppingItem: (id, section, beforeId) => get().act((d) => core.placeItem(d, id, section, beforeId)),
     // Removes entries and offers "Desfazer" for a few seconds.
     removeEntries: (entries, message) => {
         const ids = new Set(entries.map((e) => e.id));
-        const saved = entries.map(({ section, ...e }) => e);
-        get().mutate((d) => ({ ...d, shoppingList: d.shoppingList.filter((s) => !ids.has(s.id)) }));
-        get().notify(message, () => get().mutate((d) => core.restoreEntries(d, saved)));
+        const step = get().act((d) => ({ ...d, shoppingList: d.shoppingList.filter((s) => !ids.has(s.id)) }));
+        get().notify(message, () => get().undo(step));
     },
     deleteShoppingItem: (id) => {
         const e = get().shoppingList.find((s) => s.id === id);

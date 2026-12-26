@@ -352,3 +352,45 @@ export const placeItem = (data, entryId, section, beforeId = null) => {
 	}
 	return d;
 };
+
+// ---------- Undo ----------
+
+const KEYS = { itemsList: (x) => x.id, shoppingList: (x) => x.id, shoppingHistory: (x) => `${x.itemId}|${x.date}` };
+
+// The records that differ between two versions of the data: [{ list, key, was, is }].
+export const diffData = (before, after) => {
+	const a = normalizeData(before);
+	const b = normalizeData(after);
+	const out = [];
+	for (const [list, keyOf] of Object.entries(KEYS)) {
+		const old = new Map(a[list].map((x) => [keyOf(x), x]));
+		const now = new Map(b[list].map((x) => [keyOf(x), x]));
+		for (const key of new Set([...old.keys(), ...now.keys()])) {
+			const was = old.get(key);
+			const is = now.get(key);
+			if (JSON.stringify(was) !== JSON.stringify(is)) out.push({ list, key, was, is });
+		}
+	}
+	return out;
+};
+
+// Take one change back on the newest data. Only the records and fields that change touched are reverted,
+// so what other people did in the meantime stays.
+export const revertData = (data, patch) => {
+	const d = clone(data);
+	for (const { list, key, was, is } of patch) {
+		const i = d[list].findIndex((x) => KEYS[list](x) === key);
+		if (!was) {
+			if (i >= 0) d[list].splice(i, 1);
+		} else if (!is) {
+			if (i < 0) d[list].push({ ...was });
+		} else if (i >= 0) {
+			for (const f of new Set([...Object.keys(was), ...Object.keys(is)])) {
+				if (was[f] === is[f]) continue;
+				if (was[f] === undefined) delete d[list][i][f];
+				else d[list][i][f] = was[f];
+			}
+		} else d[list].push({ ...was });
+	}
+	return d;
+};
